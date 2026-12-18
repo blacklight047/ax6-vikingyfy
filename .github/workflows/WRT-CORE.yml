@@ -68,6 +68,19 @@ jobs:
       cache_prefix: ${{steps.initialize-values.outputs.cache_prefix}}
       cache_key: ${{steps.clone-code.outputs.cache_key}}
     steps:
+      - name: Free Disk Space
+        run: |
+          echo "Disk before cleanup:"
+          df -h / /mnt 2>/dev/null || df -h
+
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+                      /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo docker image prune -af || true
+          sudo apt-get clean || true
+
+          echo "Disk after cleanup:"
+          df -h / /mnt 2>/dev/null || df -h
+
       - name: Checkout Projects
         uses: actions/checkout@main
 
@@ -93,9 +106,10 @@ jobs:
 
           sudo timedatectl set-timezone "Asia/Shanghai"
 
-          sudo mkdir -p /mnt/build_wrt
-          sudo chown $USER:$USER /mnt/build_wrt
+          sudo mkdir -p /mnt/build_wrt/tmp
+          sudo chown -R $USER:$USER /mnt/build_wrt
           sudo ln -s /mnt/build_wrt $GITHUB_WORKSPACE/wrt
+          echo "TMPDIR=/mnt/build_wrt/tmp" >> "$GITHUB_ENV"
 
       - name: Initialization Values
         id: initialize-values
@@ -211,6 +225,15 @@ jobs:
 
           make download -j$(nproc)
 
+      - name: Disk Usage Before Compile
+        if: ${{ !inputs.WRT_TEST }}
+        continue-on-error: true
+        run: |
+          df -h / /mnt
+          df -i / /mnt
+          cd ./wrt/
+          du -xsh dl build_dir staging_dir .ccache tmp 2>/dev/null || true
+
       - name: Compile Firmware
         if: ${{ !inputs.WRT_TEST }}
         run: |
@@ -248,15 +271,20 @@ jobs:
             ./wrt/staging_dir/tool*
 
       - name: Machine Information
+        if: ${{ always() }}
+        continue-on-error: true
         run: |
-          cd ./wrt/
+          if [ -d ./wrt ]; then
+            cd ./wrt/
+          fi
 
           echo "======================="
-          lscpu | grep -E "name|Core|Thread"
+          lscpu | grep -E "name|Core|Thread" || true
           echo "======================="
           df -h
+          df -i
           echo "======================="
-          du -h --max-depth=1
+          du -xsh /mnt/build_wrt/* 2>/dev/null | sort -h | tail -30 || true
           echo "======================="
 
       - name: Package Firmware

@@ -4,8 +4,10 @@
 # 代理只编入 OpenClash，不同时启用 HomeProxy/PassWall/Nikki/DAE。
 
 # ---------- 构建选项（不明显增加运行时体积） ----------
-CONFIG_CCACHE=y
-CONFIG_DEVEL=y
+# GitHub 标准 Runner 磁盘有限；首次冷构建不启用 DEVEL/ccache，避免额外缓存和开发选项占用。
+# 待 toolchain/staging 缓存稳定后，如确有重复构建收益，再单独评估开启 ccache 并限制容量。
+# CONFIG_DEVEL is not set
+# CONFIG_CCACHE is not set
 CONFIG_TARGET_ROOTFS_INITRAMFS=n
 CONFIG_FEED_video=n
 CONFIG_FEED_pon_drivers=n
