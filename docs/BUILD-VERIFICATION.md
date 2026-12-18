@@ -173,8 +173,9 @@ fatal: destination path './wrt' already exists and is not an empty directory.
 
 ```text
 # CONFIG_DEVEL is not set
-# CONFIG_CCACHE is not set
 ```
+
+`CONFIG_CCACHE` 属于 DEVEL 选项；DEVEL 关闭后配置中不再出现独立的 `CONFIG_CCACHE` 符号，仅保留 `CONFIG_CCACHE_DIR=""`。不能把未出现的 `# CONFIG_CCACHE is not set` 行当作已直接确认。
 
 失败的中间 TEST Runner 诊断显示当前被调度到的系统盘为：
 
@@ -231,3 +232,33 @@ workflows_keep_day: 0
 - 保留：`AX6-STOCK.yml`、`WRT-CORE.yml`、`Config/IPQ807X-AX6-STOCK.txt`、`Config/GENERAL.txt`。
 - 删除：上游多机型触发工作流、`Auto-Clean`、`Cache-Clean`、通用 `WRT-TEST`，以及对应非 AX6 设备配置文件。
 - 本仓库不再保留定时清理 Release/Tag/工作流记录的逻辑，避免下一次成功固件被自动删除。
+
+## 9. 清理后复验
+
+- 清理提交：`d17aa971a475b77bb15bacbafab0878da458378c`
+- TEST Run：`50365802819`
+- 参数：`TEST=true`
+- 结论：`success`
+- Release：`IPQ807X-AX6-STOCK-VIKINGYFY-owrt-26.12.19-02.57.55`
+- 本地配置副本：`build-verification-ax6-vikingyfy/TEST-config-50365802819-cleanup.txt`
+
+已核对配置仍只启用一个目标设备：
+
+```text
+CONFIG_TARGET_DEVICE_qualcommax_ipq807x_DEVICE_redmi_ax6-stock=y
+```
+
+关键包符号仍为 `=y`：
+
+```text
+CONFIG_PACKAGE_kmod-tcp-bbr=y
+CONFIG_PACKAGE_luci-app-openclash=y
+CONFIG_LUCI_APP_OPENCLASH_INCLUDE_CORE=y
+CONFIG_PACKAGE_qca-ppe-qos=y
+CONFIG_PACKAGE_nss-firmware=y
+CONFIG_PACKAGE_kmod-nss-wifi-drv=y
+CONFIG_PACKAGE_fullconenat-sonic=y
+CONFIG_PACKAGE_luci-app-upnp=y
+```
+
+`# CONFIG_DEVEL is not set` 已确认；CCACHE 随 DEVEL 关闭而不再出现独立符号。TEST 不执行完整编译，正式固件仍需以下一次 `TEST=false` Run 的产物和 manifest 为准。
