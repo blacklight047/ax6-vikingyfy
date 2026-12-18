@@ -271,3 +271,32 @@ CONFIG_PACKAGE_luci-app-upnp=y
 - 触发时间：2026-12-19 03:17 左右（北京时间）
 - 早期状态：磁盘清理、环境初始化、源码克隆、feeds、Custom Packages、Custom Settings、Rust 工具链已通过；检查时处于 `Download Packages`，`Compile Firmware` 尚未开始。
 - 本次仓库已移除 `Auto-Clean`、`Cache-Clean` 和多机型上游工作流；成功后的 Release/Tag 不应再被定时任务删除。
+- 结论：`failure`，运行约 1 小时 39 分，失败于 `Compile Firmware`（提交 `luci-app-openclash`）。
+
+### 失败根因：OpenClash Meta core 架构变量被二次展开
+
+失败日志（`build-verification-ax6-vikingyfy/formal-50369500719-failed.log`）中执行到的命令：
+
+```text
+if [ -z "ORE_ARCH" ]; then ... ; curl ... "https://raw.githubusercontent.com/vernesong/OpenClash/core/master/meta/clash-ORE_ARCH.tar.gz"
+curl: (22) The requested URL returned error: 404
+ERROR: package/luci-app-openclash failed to build.
+```
+
+上游 `vernesong/OpenClash` dev 分支 `luci-app-openclash/Makefile` 的 `Build/Compile` 使用 `$$CORE_ARCH`。OpenWrt 的 `BuildPackage` 会先 `eval` 一次，再在 recipe 执行时展开一次，`$$CORE_ARCH` 因此变成 `ORE_ARCH`，下载 URL 404。该问题与磁盘无关：本次日志显示 `Disk Usage Before Compile` 通过，编译后 `/dev/root` 仅使用约 8%，`build_dir` 约 13G。
+
+修复：在 `Scripts/Handles.sh` 增加幂等 sed，将未转义的 `$$CORE_ARCH` 改为 `$$$$CORE_ARCH`（已是四个 `$` 时不再改动）：
+
+```bash
+sed -i -E 's/(^|[^$])\$\$CORE_ARCH/\1$$$$CORE_ARCH/g' "$PACKAGE_PATH/luci-app-openclash/Makefile"
+```
+
+并确认 `https://raw.githubusercontent.com/vernesong/OpenClash/core/master/meta/clash-linux-arm64.tar.gz` 返回 HTTP 200。提交：`e6decc5 fix: patch OpenClash core arch variable expansion`。
+
+## 11. 修复 OpenClash 后的正式构建
+
+- 正式 Run：`50389720170`
+- 提交：`e6decc5ce705832fca3871cd579bd5c10d1701c3`
+- 参数：`TEST=false`
+- 触发时间：2026-12-19 04:00 左右（北京时间）
+- 状态：早期检查已通过 Free Disk Space、Checkout、Initialization、Clone、Feeds、Custom Packages、Custom Settings，进入 `Download Packages`；完整编译结果待回收。
