@@ -30,13 +30,12 @@
 
 ## 2. 触发 GitHub Actions
 
-1. 将本目录推送到你自己的 GitHub 仓库。
-2. 打开 **Actions**。
-3. 选择 **AX6-VIKINGYFY-STOCK**。
-4. 点击 **Run workflow**。
-   - 第一次可把 `TEST` 设为 `true`：只更新 feeds、合并配置并执行 `make defconfig`/`make clean`，不编译固件；用于尽早发现包名或 workflow 语法问题。
-   - 正式构建保持 `TEST=false`。
-5. 构建完成后在 Release 或 Artifact 中下载：
+1. 打开本仓库的 **Actions**。
+2. 选择 **AX6-VIKINGYFY-STOCK**。
+3. 点击 **Run workflow**。
+   - `TEST=true`：只更新 feeds、合并配置并执行 `make defconfig`/`make clean`，不编译固件；用于尽早发现包名或 workflow 语法问题。
+   - `TEST=false`：执行完整固件编译并发布 Release。
+4. 构建完成后在 Release 或 Artifact 中下载：
    - `...redmi_ax6-stock-squashfs-factory...ubi`：uBootKit 首次刷入。
    - `...redmi_ax6-stock-squashfs-sysupgrade...bin`：同布局系统内升级。
 
@@ -100,9 +99,11 @@ iperf3 -s
 - 关闭代理/DPI/SFE 类规则后的差异；
 - UNR030Z 回传频段、信道、信号、漫游 BSSID 和手机协商速率。
 
-## 6. 当前未验证项
+## 6. 当前验证状态与未验证项
 
-- 尚未推送 GitHub，也尚未触发 Actions；配置符号需以首次 `make defconfig` 和完整编译结果为准。
-- `luci-i18n-upnp-zh-cn`、`luci-i18n-fullconenat-sonic-zh-cn` 等翻译包名按当前 feed 命名写入，若 feed 中不存在，`defconfig` 可能丢弃该符号，但不会影响主程序包。
-- OpenClash 的 `INCLUDE_CORE=y` 会在 CI 编译期从 GitHub 下载 mihomo arm64 内核；若该下载受网络影响，需要改为 `n` 后重新构建，或刷入后在 OpenClash 界面更新内核。
+- 私有仓库 `blacklight047/ax6-vikingyfy` 已创建并推送。
+- `TEST=true` Run `50302355771` 已成功；最终 `.config` 中目标设备、BBR、OpenClash、PPE/NSS、FullCone、UPnP 和中文翻译符号均已核对，详见 `docs/BUILD-VERIFICATION.md`。
+- 正式固件 Run `50303183671` 已触发；在完整编译、Release 产物和 manifest 回收前，不能宣称固件已经构建成功。
+- OpenClash 的 `INCLUDE_CORE=y` 会在 CI 编译期下载 mihomo arm64 内核；若该下载步骤失败，需要改为 `n` 后重新构建，或刷入后在 OpenClash 界面更新内核。
 - 未移植 DaeWRT 的自定义 `board-2.bin`、旧 `kmod-qca-nss-drv/ecm` 脚本或 sysctl；这些改动没有足够实机收益证据，且可能与当前 6.18 PPE/NSS 架构冲突。
+- 手机经 UNR030Z AP/Mesh 测速偏低的问题仍需刷后按有线直连、PPPoE、PPE 计数、代理开关和 Mesh 回传/协商速率逐项对照，不能仅凭固件编译成功判定无线瓶颈已解决。
