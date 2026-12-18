@@ -22,6 +22,7 @@
 | `docs/AX6-PACKAGE-AUDIT.md` | 上游包盘点、保留/裁剪原因、NSS/PPE 注意事项。 |
 | `docs/AX6-PACKAGE-CHECKLIST.md` | 可追加插件勾选清单，按编号或名称确认。 |
 | `docs/AX6-STOCK-PARTITION.md` | AX6 MIBIB/stock 分区、U-Boot、备份、刷机和救机边界。 |
+| `docs/BUILD-VERIFICATION.md` | GitHub Actions TEST 构建、defconfig 符号核对和正式构建记录。 |
 
 `Scripts/Settings.sh`、`Scripts/Handles.sh` 和 `WRT-CORE.yml` 暂未改动，继续沿用上游经过其 CI 使用的配置注入逻辑。
 
