@@ -1,0 +1,35 @@
+name: AX6-VIKINGYFY-STOCK
+
+on:
+  workflow_dispatch:
+    inputs:
+      PACKAGE:
+        description: '手动追加包配置，多个配置请用换行分隔。'
+        required: false
+        type: string
+      TEST:
+        description: '仅生成配置，不编译固件。'
+        default: false
+        required: false
+        type: boolean
+
+permissions: write-all
+
+jobs:
+  config:
+    name: AX6 stock
+    uses: ./.github/workflows/WRT-CORE.yml
+    with:
+      WRT_CONFIG: IPQ807X-AX6-STOCK
+      WRT_THEME: vantage
+      WRT_NAME: Redmi_AX6
+      WRT_SSID: Redmi_AX6
+      WRT_WORD: '12345678'
+      WRT_IP: 10.0.0.1
+      WRT_PW: 无
+      WRT_REPO: https://github.com/VIKINGYFY/immortalwrt.git
+      WRT_BRANCH: owrt
+      WRT_SOURCE: VIKINGYFY/immortalwrt
+      WRT_PACKAGE: ${{ inputs.PACKAGE }}
+      WRT_TEST: ${{ inputs.TEST || false }}
+      CI_NAME: AX6-VIKINGYFY-STOCK

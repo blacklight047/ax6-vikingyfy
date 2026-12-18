@@ -1,123 +1,106 @@
-#科学插件调整
-CONFIG_PACKAGE_luci-app-homeproxy=y
-#增加插件
-CONFIG_PACKAGE_luci-app-autoreboot=y
-CONFIG_PACKAGE_luci-app-gecoosac=y
-CONFIG_PACKAGE_luci-app-diskmanager=y
-CONFIG_PACKAGE_luci-app-natmapt=y
-CONFIG_PACKAGE_luci-app-samba4=y
-CONFIG_PACKAGE_luci-app-upnp=y
-CONFIG_PACKAGE_luci-app-wolultra=y
-#删除插件
-CONFIG_PACKAGE_luci-app-attendedsysupgrade=n
-CONFIG_PACKAGE_luci-app-wol=n
-#参数调整
+# Redmi AX6 stock layout - wired main router profile
+# Base: VIKINGYFY/immortalwrt owrt, Linux 6.18, qualcommax/ipq807x
+# 目标：保留 VIKINGYFY 新一代 PPE/NSS 数据路径、FullCone、UPnP、iperf3；
+# 不编入 NAS、下载、调制解调器、Docker、广告过滤和多套代理插件。
+
+# ---------- 构建选项（不明显增加运行时体积） ----------
 CONFIG_CCACHE=y
 CONFIG_DEVEL=y
+CONFIG_TARGET_ROOTFS_INITRAMFS=n
 CONFIG_FEED_video=n
 CONFIG_FEED_pon_drivers=n
 CONFIG_FEED_pon_userspace=n
-CONFIG_TARGET_MULTI_PROFILE=y
-CONFIG_TARGET_PER_DEVICE_ROOTFS=y
-CONFIG_TARGET_ROOTFS_INITRAMFS=n
-#内核调整
-CONFIG_PACKAGE_kmod-ata-ahci=y
-CONFIG_PACKAGE_kmod-ata-core=y
-CONFIG_PACKAGE_kmod-bonding=y
-CONFIG_PACKAGE_kmod-dsa=y
-CONFIG_PACKAGE_kmod-dummy=y
-CONFIG_PACKAGE_kmod-fs-btrfs=y
-CONFIG_PACKAGE_kmod-fs-ksmbd=y
-CONFIG_PACKAGE_kmod-fuse=y
-CONFIG_PACKAGE_kmod-inet-diag=y
-CONFIG_PACKAGE_kmod-inet-mptcp-diag=y
-CONFIG_PACKAGE_kmod-mtd-rw=y
-CONFIG_PACKAGE_kmod-netlink-diag=y
-CONFIG_PACKAGE_kmod-nf-nat=y
-CONFIG_PACKAGE_kmod-nf-nat6=y
-CONFIG_PACKAGE_kmod-nft-arp=y
-CONFIG_PACKAGE_kmod-nft-bridge=y
-CONFIG_PACKAGE_kmod-nft-connlimit=y
-CONFIG_PACKAGE_kmod-nft-core=y
-CONFIG_PACKAGE_kmod-nft-dup-inet=y
-CONFIG_PACKAGE_kmod-nft-fib=y
-CONFIG_PACKAGE_kmod-nft-nat=y
-CONFIG_PACKAGE_kmod-nft-netdev=y
-CONFIG_PACKAGE_kmod-nft-offload=y
-CONFIG_PACKAGE_kmod-nft-queue=y
-CONFIG_PACKAGE_kmod-nft-socket=y
-CONFIG_PACKAGE_kmod-nft-tproxy=y
-CONFIG_PACKAGE_kmod-nft-xfrm=y
-CONFIG_PACKAGE_kmod-nvme=y
-CONFIG_PACKAGE_kmod-ovpn-backports=y
-CONFIG_PACKAGE_kmod-sound-core=y
-CONFIG_PACKAGE_kmod-tun=y
-CONFIG_PACKAGE_kmod-usb3=y
-CONFIG_PACKAGE_kmod-usb-audio=y
-CONFIG_PACKAGE_kmod-usb-core=y
-CONFIG_PACKAGE_kmod-usb-dwc3=y
-CONFIG_PACKAGE_kmod-usb-ehci=y
-CONFIG_PACKAGE_kmod-usb-net=y
-CONFIG_PACKAGE_kmod-usb-net-asix=y
-CONFIG_PACKAGE_kmod-usb-net-asix-ax88179=y
-CONFIG_PACKAGE_kmod-usb-net-cdc-eem=y
-CONFIG_PACKAGE_kmod-usb-net-cdc-ether=y
-CONFIG_PACKAGE_kmod-usb-net-cdc-mbim=y
-CONFIG_PACKAGE_kmod-usb-net-cdc-ncm=y
-CONFIG_PACKAGE_kmod-usb-net-cdc-subset=y
-CONFIG_PACKAGE_kmod-usb-net-huawei-cdc-ncm=y
-CONFIG_PACKAGE_kmod-usb-net-ipheth=y
-CONFIG_PACKAGE_kmod-usb-net-rndis=y
-CONFIG_PACKAGE_kmod-usb-net-rtl8150=y
-CONFIG_PACKAGE_kmod-usb-net-rtl8152=y
-CONFIG_PACKAGE_kmod-usb-net-sierrawireless=y
-CONFIG_PACKAGE_kmod-usb-ohci=y
-CONFIG_PACKAGE_kmod-usb-storage=y
-CONFIG_PACKAGE_kmod-usb-storage-extras=y
-CONFIG_PACKAGE_kmod-usb-storage-uas=y
-CONFIG_PACKAGE_kmod-usb-uhci=y
-CONFIG_PACKAGE_kmod-veth=y
-CONFIG_PACKAGE_kmod-wireguard=y
-#组件调整
-CONFIG_PACKAGE_autocore=y
-CONFIG_PACKAGE_automount=y
-CONFIG_PACKAGE_blkid=y
-CONFIG_PACKAGE_cfdisk=y
-CONFIG_PACKAGE_cgdisk=y
-CONFIG_PACKAGE_coremark=y
-CONFIG_PACKAGE_cpufreq=y
-CONFIG_PACKAGE_curl=y
-CONFIG_PACKAGE_dmesg=y
-CONFIG_PACKAGE_exfat-fsck=y
-CONFIG_PACKAGE_exfat-mkfs=y
-CONFIG_PACKAGE_fdisk=y
-CONFIG_PACKAGE_fullconenat-sonic=y
-CONFIG_PACKAGE_gdisk=y
-CONFIG_PACKAGE_htop=y
-CONFIG_PACKAGE_iperf3=y
-CONFIG_PACKAGE_ip-full=y
-CONFIG_PACKAGE_libimobiledevice=y
-CONFIG_PACKAGE_libnvme=y
-CONFIG_PACKAGE_lsblk=y
+
+# ---------- 基础系统 / 中文 ----------
+CONFIG_PACKAGE_default-settings=y
+CONFIG_PACKAGE_default-settings-chn=y
+CONFIG_LUCI_LANG_zh_Hans=y
+CONFIG_PACKAGE_luci=y
 CONFIG_PACKAGE_luci-base=y
 CONFIG_PACKAGE_luci-compat=y
 CONFIG_PACKAGE_luci-lib-base=y
 CONFIG_PACKAGE_luci-lib-ipkg=y
 CONFIG_PACKAGE_luci-lua-runtime=y
-CONFIG_PACKAGE_luci-proto-relay=y
-CONFIG_PACKAGE_mmc-utils=y
+
+# ---------- AX6/NAND 维护工具 ----------
+CONFIG_PACKAGE_kmod-mtd-rw=y
 CONFIG_PACKAGE_nand-utils=y
-CONFIG_PACKAGE_nvme-cli=y
+CONFIG_PACKAGE_mtd=y
+
+# ---------- AX6 主路由常用 ----------
+CONFIG_PACKAGE_iperf3=y
+CONFIG_PACKAGE_curl=y
 CONFIG_PACKAGE_openssh-keygen=y
 CONFIG_PACKAGE_openssh-sftp-server=y
 CONFIG_PACKAGE_openssl-util=y
-CONFIG_PACKAGE_proto-bonding=y
-CONFIG_PACKAGE_sfdisk=y
-CONFIG_PACKAGE_sgdisk=y
-CONFIG_PACKAGE_smartmontools=y
-CONFIG_PACKAGE_smartmontools-drivedb=y
-CONFIG_PACKAGE_stuntman-client=y
-CONFIG_PACKAGE_usb-modeswitch=y
-CONFIG_PACKAGE_usbmuxd=y
-CONFIG_PACKAGE_usbutils=y
-CONFIG_PACKAGE_xz-utils=y
+
+# ---------- UPnP / FullCone ----------
+CONFIG_PACKAGE_luci-app-upnp=y
+CONFIG_PACKAGE_miniupnpd-nftables=y
+CONFIG_PACKAGE_luci-i18n-upnp-zh-cn=y
+CONFIG_PACKAGE_fullconenat-sonic=y
+CONFIG_PACKAGE_luci-app-fullconenat-sonic=y
+CONFIG_PACKAGE_luci-i18n-fullconenat-sonic-zh-cn=y
+
+# ---------- VIKINGYFY PPE / NSS ----------
+# 注意：owrt 分支是 qca_edma + qca_ppe + nss-wifi-drv 新架构，
+# 不要照搬 qosmio 6.12 时代的 kmod-qca-nss-drv / kmod-qca-nss-ecm 清单。
+CONFIG_PACKAGE_qca-ppe-qos=y
+CONFIG_PACKAGE_luci-app-qca-ppe-qos=y
+CONFIG_PACKAGE_luci-i18n-qca-ppe-qos-zh-cn=y
+CONFIG_PACKAGE_nss-firmware=y
+CONFIG_PACKAGE_kmod-nss-wifi-drv=y
+# kmod-nss-wifi-drv 也是 qualcommax/ipq807x target 默认包，显式写出仅为便于审计。
+
+# ---------- 明确不编入的重型/非 AX6 主路由组件 ----------
+# 代理插件默认全部关闭；需要时只选一套，避免多内核和防火墙规则冲突。
+# CONFIG_PACKAGE_luci-app-homeproxy is not set
+# CONFIG_PACKAGE_luci-app-nikki is not set
+# CONFIG_PACKAGE_luci-app-momo is not set
+# CONFIG_PACKAGE_luci-app-openclash is not set
+# CONFIG_PACKAGE_luci-app-passwall is not set
+# CONFIG_PACKAGE_luci-app-passwall2 is not set
+# CONFIG_PACKAGE_luci-app-dae is not set
+# CONFIG_PACKAGE_luci-app-daed is not set
+
+# NAS / 下载 / 磁盘管理
+# CONFIG_PACKAGE_luci-app-samba4 is not set
+# CONFIG_PACKAGE_luci-app-diskmanager is not set
+# CONFIG_PACKAGE_luci-app-diskman is not set
+# CONFIG_PACKAGE_luci-app-mini-diskmanager is not set
+# CONFIG_PACKAGE_luci-app-openlist2 is not set
+# CONFIG_PACKAGE_luci-app-qbittorrent is not set
+# CONFIG_PACKAGE_luci-app-quickfile is not set
+# CONFIG_PACKAGE_automount is not set
+# CONFIG_PACKAGE_kmod-fs-btrfs is not set
+# CONFIG_PACKAGE_kmod-fs-ksmbd is not set
+# CONFIG_PACKAGE_kmod-fs-ntfs3 is not set
+# CONFIG_PACKAGE_kmod-usb-storage is not set
+# CONFIG_PACKAGE_kmod-usb-storage-uas is not set
+
+# 下载/DDNS/组网/远程管理等非必要插件
+# CONFIG_PACKAGE_luci-app-ddns-go is not set
+# CONFIG_PACKAGE_luci-app-easytier is not set
+# CONFIG_PACKAGE_luci-app-zerotier is not set
+# CONFIG_PACKAGE_luci-app-wireguard is not set
+# CONFIG_PACKAGE_luci-proto-wireguard is not set
+# CONFIG_PACKAGE_luci-app-timecontrol is not set
+# CONFIG_PACKAGE_luci-app-netspeedtest is not set
+# CONFIG_PACKAGE_luci-app-netwizard is not set
+# CONFIG_PACKAGE_luci-app-attendedsysupgrade is not set
+
+# 蜂窝/路由器扩展硬件
+# CONFIG_PACKAGE_luci-app-qmodem is not set
+# CONFIG_PACKAGE_qmodem-generic is not set
+# CONFIG_PACKAGE_luci-app-fm350 is not set
+# CONFIG_PACKAGE_luci-app-h5000m-netmode is not set
+# CONFIG_PACKAGE_luci-app-mt5700 is not set
+# CONFIG_PACKAGE_luci-app-mt5700m is not set
+
+# 说明：
+# 1. VIKINGYFY 默认 /etc/config/firewall 已开启 flow_offloading、
+#    flow_offloading_hw 和 fullcone，无需再叠加 SFE/fwx-fastnat。
+# 2. AX6 下挂 UNR030Z 做 AP/Mesh 时，802.11s/Mesh 无线卸载发生在 UNR030Z；
+#    AX6 自身 NSS 固件默认 12.5 不支持 802.11s offload，不影响有线主路由场景。
+# 3. 若以后启用 DAE/Nikki 等透明代理，必须实测 PPE/NSS flowtable 是否绕过代理，
+#    不能只凭固件包含加速包判断代理规则一定生效。
