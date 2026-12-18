@@ -103,7 +103,7 @@ iperf3 -s
 
 - 私有仓库 `blacklight047/ax6-vikingyfy` 已创建并推送。
 - `TEST=true` Run `50302355771` 已成功；最终 `.config` 中目标设备、BBR、OpenClash、PPE/NSS、FullCone、UPnP 和中文翻译符号均已核对，详见 `docs/BUILD-VERIFICATION.md`。
-- 正式固件 Run `50303183671` 已触发；在完整编译、Release 产物和 manifest 回收前，不能宣称固件已经构建成功。
+- 第一次正式 Run `50303183671` 在编译约 2 小时 47 分后因 GitHub Runner 磁盘耗尽失败，未生成固件；详见 `docs/BUILD-VERIFICATION.md` 的失败记录、与旧 fanchmwrt CI 的差异和修复方向。
 - OpenClash 的 `INCLUDE_CORE=y` 会在 CI 编译期下载 mihomo arm64 内核；若该下载步骤失败，需要改为 `n` 后重新构建，或刷入后在 OpenClash 界面更新内核。
 - 未移植 DaeWRT 的自定义 `board-2.bin`、旧 `kmod-qca-nss-drv/ecm` 脚本或 sysctl；这些改动没有足够实机收益证据，且可能与当前 6.18 PPE/NSS 架构冲突。
 - 手机经 UNR030Z AP/Mesh 测速偏低的问题仍需刷后按有线直连、PPPoE、PPE 计数、代理开关和 Mesh 回传/协商速率逐项对照，不能仅凭固件编译成功判定无线瓶颈已解决。

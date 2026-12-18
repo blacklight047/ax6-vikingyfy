@@ -79,15 +79,80 @@ CONFIG_TARGET_DEVICE_qualcommax_ipq807x_DEVICE_redmi_ax6-stock=y
 
 说明：生成配置中仍可能出现 `luci-app-passwall`、`luci-app-homeproxy` 的 Kconfig 子选项文本，这是 ImmortalWrt LuCI feed 自带包的配置定义；主包状态均为 not set，不会编译安装。判断是否编入应以 `CONFIG_PACKAGE_<name>=y` 和最终 manifest 为准，而不是只看到子选项。
 
-## 4. 正式构建
+## 4. 第一次正式构建失败记录
 
 - Run：`50303183671`
+- Job：`155162149142`
 - 提交：`f0e31fb50ff483e73482a6bdcd5ad76e5333c8e5`
 - 参数：`TEST=false`
-- 触发时间：2026-12-18 21:16:48（北京时间）
-- 状态：已进入队列/运行中
+- 开始：2026-12-18 21:16:57（北京时间）
+- 结束：2026-12-19 00:04:31（北京时间）
+- 运行时长：约 2 小时 47 分
+- 结论：`failure`，失败步骤为 `Compile Firmware`；打包、Artifact、Release 均跳过，未生成固件。
 
-正式构建为冷缓存的可能性较高；OpenClash 的 mihomo 内核会在编译期下载。最终应下载：
+GitHub Check Annotation 中的直接错误为 Runner 系统盘耗尽：
+
+```text
+System.IO.IOException: No space left on device :
+'/home/runner/actions-runner/extracted/_diag/Worker_...log'
+```
+
+该错误说明 Runner 在编译过程中磁盘写满，连 Worker 自身诊断日志都无法写入；不是某个 OpenWrt 包给出的普通编译错误。由于任务异常退出且 `Machine Information` 步骤没有设置 `if: always()`，本次没有留下失败前的 `df -h` / `du` 输出，因此不能从现有日志精确指出最后占满磁盘的目录。
+
+## 5. 与此前成功 fanchmwrt 构建的差异
+
+此前 `blacklight047/fanchmwrt-ax6` 两次正式构建成功：
+
+| Run | 源码/布局 | 时长 | Runner |
+|---|---|---:|---|
+| `50069471640` | fanchmwrt 普通 `redmi_ax6` | 约 2 小时 23 分 | `ubuntu-latest` |
+| `50148339007` | fanchmwrt `redmi_ax6-stock` | 约 2 小时 26 分 | `ubuntu-24.04` |
+
+旧 workflow 在检出代码前显式执行了磁盘清理：
+
+```bash
+sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+sudo docker image prune -af || true
+df -h /
+```
+
+当前 VIKINGYFY `WRT-CORE.yml` 只执行 `purge firefox`、`apt full-upgrade`、`autoremove`、`clean`，没有删除 GitHub Runner 预装的 Android、.NET、GHC、CodeQL、Boost 和 Docker 镜像。
+
+配置层面还有一个差异：
+
+```text
+# 旧 fanchmwrt 最终 config.buildinfo
+# CONFIG_DEVEL is not set
+# CONFIG_CCACHE 未成为有效 =y 配置（CCACHE 位于 DEVEL 选项下，defconfig 后未启用）
+
+# 当前 VIKINGYFY TEST 生成配置
+CONFIG_DEVEL=y
+CONFIG_CCACHE=y
+CONFIG_CCACHE_DIR=""
+```
+
+当前配置显式启用了 `DEVEL` 和 ccache。ccache 默认位于构建树的 `.ccache`，虽然构建目录被软链到 `/mnt/build_wrt`，但 `/` 仍承载 Runner 预装工具、apt 数据、`/tmp`、`$HOME`、Rust 工具链和 Worker 日志；在缺少失败前磁盘水位输出时，不能断定唯一增长源是 ccache。
+
+包数量和固件体积不是直接证据：
+
+```text
+旧 fanchmwrt manifest：332 行；CONFIG_PACKAGE_*=y 约 349 项
+当前 VIKINGYFY TEST .config：CONFIG_PACKAGE_*=y 约 307 项
+旧 stock factory UBI：29,491,200 字节
+```
+
+因此本次更像是 **Runner 可用磁盘/临时构建空间不足**，而不是最终固件镜像本身过大。新基座为 Linux 6.18、qualcommax 新 PPE/NSS 架构，并引入 Rust/BPF host toolchain 处理，构建树和 host 工具占用可能高于旧 6.12 fanchmwrt，但需要下一次加入磁盘监控后才能量化。
+
+## 6. 下一步修复方向
+
+1. 在 `WRT-CORE.yml` 检出代码前加入与旧 fanchmwrt workflow 相同的大目录清理和 Docker 清理。
+2. 在初始化、feeds 后、下载后、编译前分别记录 `df -h`、`df -i` 和关键目录占用；磁盘诊断步骤设置 `if: always()`。
+3. 显式设置 `TMPDIR=/mnt/build_wrt/tmp`，避免部分 host 工具默认写满 `/tmp`。
+4. 显式设置 ccache 目录到 `/mnt/build_wrt/.ccache` 并限制容量；若仍不足，再评估关闭 `CONFIG_DEVEL`/`CONFIG_CCACHE` 或使用更大磁盘 Runner。
+5. 修复后先跑 `TEST=true` 验证 workflow，再触发正式构建。
+
+正式构建成功后应下载：
 
 ```text
 ...redmi_ax6-stock-squashfs-factory...ubi
