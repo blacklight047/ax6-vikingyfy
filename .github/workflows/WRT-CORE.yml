@@ -106,10 +106,12 @@ jobs:
 
           sudo timedatectl set-timezone "Asia/Shanghai"
 
-          sudo mkdir -p /mnt/build_wrt/tmp
-          sudo chown -R $USER:$USER /mnt/build_wrt
+          # /mnt/build_wrt is the OpenWrt clone root via the wrt symlink.
+          # Keep TMPDIR outside it or "git clone ./wrt" rejects the non-empty directory.
+          sudo mkdir -p /mnt/build_wrt /mnt/wrt-tmp
+          sudo chown -R $USER:$USER /mnt/build_wrt /mnt/wrt-tmp
           sudo ln -s /mnt/build_wrt $GITHUB_WORKSPACE/wrt
-          echo "TMPDIR=/mnt/build_wrt/tmp" >> "$GITHUB_ENV"
+          echo "TMPDIR=/mnt/wrt-tmp" >> "$GITHUB_ENV"
 
       - name: Initialization Values
         id: initialize-values
