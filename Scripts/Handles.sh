@@ -38,3 +38,7 @@ FIX "theme-aurora" "$AURORA_PATH" find "$AURORA_PATH" -type f -name '*.template'
 #修改natmapt菜单位置
 NATMAPT_FILE="$PACKAGE_PATH/luci-app-natmapt/root/usr/share/luci/menu.d/luci-app-natmap.json"
 FIX "natmapt" "$NATMAPT_FILE" sed -i "s/network/services/g" "$NATMAPT_FILE"
+
+#修复 OpenClash Meta core 架构变量在 OpenWrt eval 二次展开时丢失 $C，导致下载 clash-ORE_ARCH.tar.gz 返回 404
+OPENCLASH_MAKEFILE="$PACKAGE_PATH/luci-app-openclash/Makefile"
+FIX "openclash-core-arch" "$OPENCLASH_MAKEFILE" sed -i -E 's/(^|[^$])\$\$CORE_ARCH/\1$$$$CORE_ARCH/g' "$OPENCLASH_MAKEFILE"
