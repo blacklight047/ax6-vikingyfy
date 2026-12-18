@@ -1,7 +1,7 @@
 # Redmi AX6 stock layout - wired main router profile
 # Base: VIKINGYFY/immortalwrt owrt, Linux 6.18, qualcommax/ipq807x
-# 目标：保留 VIKINGYFY 新一代 PPE/NSS 数据路径、FullCone、UPnP、iperf3；
-# 不编入 NAS、下载、调制解调器、Docker、广告过滤和多套代理插件。
+# 目标：保留 VIKINGYFY 新一代 PPE/NSS 数据路径、FullCone、UPnP、BBR、iperf3；
+# 代理只编入 OpenClash，不同时启用 HomeProxy/PassWall/Nikki/DAE。
 
 # ---------- 构建选项（不明显增加运行时体积） ----------
 CONFIG_CCACHE=y
@@ -34,6 +34,11 @@ CONFIG_PACKAGE_openssh-keygen=y
 CONFIG_PACKAGE_openssh-sftp-server=y
 CONFIG_PACKAGE_openssl-util=y
 
+# ---------- TCP 拥塞控制 ----------
+# kmod-tcp-bbr 安装时会写入 net.ipv4.tcp_congestion_control=bbr。
+# Linux 6.18 可使用 TCP internal pacing，不强制额外安装 fq qdisc。
+CONFIG_PACKAGE_kmod-tcp-bbr=y
+
 # ---------- UPnP / FullCone ----------
 CONFIG_PACKAGE_luci-app-upnp=y
 CONFIG_PACKAGE_miniupnpd-nftables=y
@@ -52,12 +57,17 @@ CONFIG_PACKAGE_nss-firmware=y
 CONFIG_PACKAGE_kmod-nss-wifi-drv=y
 # kmod-nss-wifi-drv 也是 qualcommax/ipq807x target 默认包，显式写出仅为便于审计。
 
-# ---------- 明确不编入的重型/非 AX6 主路由组件 ----------
-# 代理插件默认全部关闭；需要时只选一套，避免多内核和防火墙规则冲突。
+# ---------- 代理：只保留 OpenClash ----------
+# OpenClash 会自动选择 ruby、kmod-tun、kmod-nft-tproxy、dnsmasq nftset 等依赖。
+# INCLUDE_CORE=y 会在 CI 编译期下载 arm64 mihomo 内核到 /etc/openclash/core/clash_meta；
+# 若 GitHub 下载内核失败，可改为 n，刷入后在 OpenClash 界面手动更新内核。
+CONFIG_PACKAGE_luci-app-openclash=y
+CONFIG_LUCI_APP_OPENCLASH_INCLUDE_CORE=y
+
+# 不同时编入其他代理/DNS 分流套件，避免 tproxy、DNS 劫持和防火墙 include 冲突。
 # CONFIG_PACKAGE_luci-app-homeproxy is not set
 # CONFIG_PACKAGE_luci-app-nikki is not set
 # CONFIG_PACKAGE_luci-app-momo is not set
-# CONFIG_PACKAGE_luci-app-openclash is not set
 # CONFIG_PACKAGE_luci-app-passwall is not set
 # CONFIG_PACKAGE_luci-app-passwall2 is not set
 # CONFIG_PACKAGE_luci-app-dae is not set
@@ -102,5 +112,6 @@ CONFIG_PACKAGE_kmod-nss-wifi-drv=y
 #    flow_offloading_hw 和 fullcone，无需再叠加 SFE/fwx-fastnat。
 # 2. AX6 下挂 UNR030Z 做 AP/Mesh 时，802.11s/Mesh 无线卸载发生在 UNR030Z；
 #    AX6 自身 NSS 固件默认 12.5 不支持 802.11s offload，不影响有线主路由场景。
-# 3. 若以后启用 DAE/Nikki 等透明代理，必须实测 PPE/NSS flowtable 是否绕过代理，
-#    不能只凭固件包含加速包判断代理规则一定生效。
+# 3. OpenClash 启用后必须实测代理流量是否绕过 PPE/NSS flowtable；
+#    硬件 offload 可能只加速符合条件的直连流，代理/TProxy 流量通常走 CPU。
+#    不能只凭固件包含加速包判断代理规则和网速一定生效。

@@ -43,7 +43,7 @@ UPDATE_PACKAGE "vantage" "anothaDev/luci-theme-vantage" "main"
 # 同一固件建议只启用一套代理内核，避免防火墙/include/DNS 规则互相覆盖。
 # UPDATE_PACKAGE "nikki" "nikkinikki-org/OpenWrt-nikki" "main"
 # UPDATE_PACKAGE "momo" "nikkinikki-org/OpenWrt-momo" "main"
-# UPDATE_PACKAGE "openclash" "vernesong/OpenClash" "dev" "pkg"
+UPDATE_PACKAGE "openclash" "vernesong/OpenClash" "dev" "pkg"
 # UPDATE_PACKAGE "passwall" "Openwrt-Passwall/openwrt-passwall" "main" "pkg"
 # UPDATE_PACKAGE "passwall2" "Openwrt-Passwall/openwrt-passwall2" "main" "pkg"
 # UPDATE_PACKAGE "luci-app-dae" "davidtall/luci-app-dae" "main"

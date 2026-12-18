@@ -18,11 +18,14 @@
 | `.github/workflows/AX6-STOCK.yml` | 新增 AX6 stock 手动构建入口，只调用本仓库的 `WRT-CORE.yml`。 |
 | `Config/IPQ807X-AX6-STOCK.txt` | 从当前 `ipq807x.mk` 生成，关闭其他 ipq807x 设备，仅启用 `redmi_ax6-stock`。 |
 | `Config/GENERAL.txt` | 替换上游全插件配置为 AX6 有线主路由精简配置。 |
-| `Scripts/Packages.sh` | 移除大量第三方插件克隆，仅保留 vantage 主题；代理等源以注释形式保留。 |
+| `Scripts/Packages.sh` | 最小化第三方源：保留 vantage 主题和 OpenClash；其他插件以注释形式保留。 |
 | `docs/AX6-PACKAGE-AUDIT.md` | 上游包盘点、保留/裁剪原因、NSS/PPE 注意事项。 |
+| `docs/AX6-PACKAGE-CHECKLIST.md` | 可追加插件勾选清单，按编号或名称确认。 |
 | `docs/AX6-STOCK-PARTITION.md` | AX6 MIBIB/stock 分区、U-Boot、备份、刷机和救机边界。 |
 
 `Scripts/Settings.sh`、`Scripts/Handles.sh` 和 `WRT-CORE.yml` 暂未改动，继续沿用上游经过其 CI 使用的配置注入逻辑。
+
+当前显式加入的附加能力：BBR、UPnP、FullCone、PPE/NSS、iperf3、NAND 维护工具、OpenClash（含编译期 mihomo 内核选项）。其他可追加插件见 [`docs/AX6-PACKAGE-CHECKLIST.md`](docs/AX6-PACKAGE-CHECKLIST.md)。
 
 ## 2. 触发 GitHub Actions
 
@@ -100,4 +103,5 @@ iperf3 -s
 
 - 尚未推送 GitHub，也尚未触发 Actions；配置符号需以首次 `make defconfig` 和完整编译结果为准。
 - `luci-i18n-upnp-zh-cn`、`luci-i18n-fullconenat-sonic-zh-cn` 等翻译包名按当前 feed 命名写入，若 feed 中不存在，`defconfig` 可能丢弃该符号，但不会影响主程序包。
+- OpenClash 的 `INCLUDE_CORE=y` 会在 CI 编译期从 GitHub 下载 mihomo arm64 内核；若该下载受网络影响，需要改为 `n` 后重新构建，或刷入后在 OpenClash 界面更新内核。
 - 未移植 DaeWRT 的自定义 `board-2.bin`、旧 `kmod-qca-nss-drv/ecm` 脚本或 sysctl；这些改动没有足够实机收益证据，且可能与当前 6.18 PPE/NSS 架构冲突。

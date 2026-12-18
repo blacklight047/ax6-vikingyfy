@@ -8,6 +8,8 @@
 - 目标设备：`qualcommax/ipq807x` / `redmi_ax6-stock`
 - 适用定位：AX6 作为有线路由主路由；无线 AP/Mesh 由下挂九联 UNR030Z 承担。
 
+> 修订：当前配置已按用户要求加入 `kmod-tcp-bbr` 与 `luci-app-openclash`，并开启 OpenClash 编译期 mihomo 内核选项。其他代理套件仍不启用。可勾选清单见 [`AX6-PACKAGE-CHECKLIST.md`](AX6-PACKAGE-CHECKLIST.md)。
+
 ## 1. 上游默认带了什么
 
 ### 1.1 qualcommax 目标默认包
@@ -55,6 +57,8 @@ VIKINGYFY `target/linux/qualcommax/Makefile` 与 `target/linux/qualcommax/ipq807
 | 中文界面 | `luci`、`LUCI_LANG_zh_Hans`、`default-settings-chn` | 日常管理 |
 | FullCone | `fullconenat-sonic`、`luci-app-fullconenat-sonic`、中文包 | P2P/主机 NAT 类型兼容 |
 | UPnP | `luci-app-upnp`、`miniupnpd-nftables`、中文包 | 游戏/下载端口映射 |
+| BBR | `kmod-tcp-bbr` | TCP 拥塞控制；不替代 PPE/flow offload |
+| OpenClash | `luci-app-openclash`、`CONFIG_LUCI_APP_OPENCLASH_INCLUDE_CORE=y` | 代理界面，并在编译期下载 arm64 mihomo 内核 |
 | PPE/NSS | `qca-ppe-qos`、`luci-app-qca-ppe-qos`、`nss-firmware`、`kmod-nss-wifi-drv` | 跟住 VIKINGYFY 6.18 新一代数据路径 |
 | 测速/排障 | `iperf3`、`curl`、`openssl-util`、`openssh-sftp-server` | 有线 NAT 与内网吞吐验证 |
 | NAND 维护 | `kmod-mtd-rw`、`nand-utils`、`mtd` | 后续 U-Boot/分区维护 |
@@ -68,25 +72,21 @@ VIKINGYFY `target/linux/qualcommax/Makefile` 与 `target/linux/qualcommax/ipq807
 
 ### 3.1 代理与 DNS 分流
 
-- HomeProxy。
+当前只启用 **OpenClash**，不启用：
+
+- HomeProxy / sing-box。
 - Nikki / Momo。
-- OpenClash。
 - PassWall / PassWall2。
 - DAE / daed。
 - MosDNS。
 
-原因：当前首要目标是先确认 AX6 原生 WAN/LAN/NAT/PPE 吞吐。透明代理会引入 `nft-tproxy`、DNS 重定向、连接跟踪、流量绕过硬件卸载等额外变量；多套代理并存还可能互相覆盖防火墙 include 和策略路由。
+原因：多套透明代理并存会互相覆盖防火墙 include、DNS 劫持、nftables 规则和策略路由。OpenClash 自身也会引入 `nft-tproxy`、DNS 重定向、连接跟踪等变量，因此首次测速时应分别验证“关闭 OpenClash”和“启用 OpenClash”两组结果。
 
-以后若需要代理，建议只选一套：
-
-1. **Nikki/Mihomo**：规则生态和内核更新活跃，适合常规规则代理。
-2. **OpenClash**：Clash 系界面和订阅兼容资料多，但组件较多。
-3. **PassWall2**：多协议节点管理完整，同样较重。
-4. **DAE**：eBPF/透明代理方向，需确认与当前 6.18、PPE/flowtable 和 BTF 配置兼容。
+OpenClash 编译期内核选项 `CONFIG_LUCI_APP_OPENCLASH_INCLUDE_CORE=y` 会从其 core 仓库下载 arm64 mihomo 二进制。若 GitHub Actions 因网络问题下载失败，可将该选项改为 `n`，先保证 LuCI 包构建成功，刷入后再在界面中更新内核。
 
 启用时必须同步验证：
 
-- 代理流量是否仍走 PPE/NSS；
+- 代理流量是否绕过 PPE/NSS flowtable 并走 CPU；
 - 直连流量是否保持硬件/flow offload；
 - DNS 劫持是否与 dnsmasq、firewall4、FullCone 冲突；
 - 关闭代理后测速是否恢复，以区分运营商、WAN、LAN 和下游 AP 瓶颈。
@@ -151,7 +151,7 @@ Homura141/DaeWRT-CI 的成功产物中出现过：
 
 ```sh
 grep -E 'CONFIG_TARGET_DEVICE_.*redmi_ax6' config.buildinfo
-grep -E 'qca-ppe|nss|fullcone|upnp|iperf3|openclash|passwall|homeproxy|dae' manifest
+grep -E 'qca-ppe|nss|fullcone|upnp|iperf3|tcp-bbr|openclash|mihomo|passwall|homeproxy|dae' manifest
 ```
 
 刷机后检查：
