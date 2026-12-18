@@ -144,13 +144,53 @@ CONFIG_CCACHE_DIR=""
 
 因此本次更像是 **Runner 可用磁盘/临时构建空间不足**，而不是最终固件镜像本身过大。新基座为 Linux 6.18、qualcommax 新 PPE/NSS 架构，并引入 Rust/BPF host toolchain 处理，构建树和 host 工具占用可能高于旧 6.12 fanchmwrt，但需要下一次加入磁盘监控后才能量化。
 
-## 6. 下一步修复方向
+## 6. 修复补丁与复验
 
-1. 在 `WRT-CORE.yml` 检出代码前加入与旧 fanchmwrt workflow 相同的大目录清理和 Docker 清理。
-2. 在初始化、feeds 后、下载后、编译前分别记录 `df -h`、`df -i` 和关键目录占用；磁盘诊断步骤设置 `if: always()`。
-3. 显式设置 `TMPDIR=/mnt/build_wrt/tmp`，避免部分 host 工具默认写满 `/tmp`。
-4. 显式设置 ccache 目录到 `/mnt/build_wrt/.ccache` 并限制容量；若仍不足，再评估关闭 `CONFIG_DEVEL`/`CONFIG_CCACHE` 或使用更大磁盘 Runner。
-5. 修复后先跑 `TEST=true` 验证 workflow，再触发正式构建。
+已实施以下修改：
+
+1. `WRT-CORE.yml` 在检出代码前清理 .NET、Android、GHC、CodeQL、Boost 和无用 Docker 镜像。
+2. 初始化时创建独立临时目录并设置 `TMPDIR`；编译前记录 `df`、inode 和 `dl/build_dir/staging_dir/.ccache/tmp` 占用。
+3. `Machine Information` 改为 `if: always()` 且 `continue-on-error`，避免编译异常后丢失磁盘现场。
+4. `Config/GENERAL.txt` 首次冷构建显式关闭 `CONFIG_DEVEL` 和 `CONFIG_CCACHE`，减少额外开发选项和缓存写入；toolchain/staging 缓存稳定后再评估是否重新开启。
+
+第一次补丁提交 `393c840` 将 `TMPDIR` 设到了 `/mnt/build_wrt/tmp`，但 `/mnt/build_wrt` 同时是 `git clone ./wrt` 的克隆根目录，导致 clone 目标非空。对应 TEST Run `50340620804` 在 Clone Code 阶段失败：
+
+```text
+fatal: destination path './wrt' already exists and is not an empty directory.
+```
+
+修复提交 `00406ef` 将临时目录改到克隆树外的 `/mnt/wrt-tmp`。
+
+复验结果：
+
+- TEST Run：`50341413789`
+- 提交：`00406ef07e5509d5210d64a34e1bfce9f6a091b1`
+- 结论：`success`
+- Release：`IPQ807X-AX6-STOCK-VIKINGYFY-owrt-26.12.19-00.46.28`
+- 本地配置副本：`build-verification-ax6-vikingyfy/TEST-config-50341413789-diskfix.txt`
+
+生成配置仍包含 `redmi_ax6-stock`、BBR、OpenClash + 编译期 core、PPE/QoS、NSS firmware/driver、FullCone、UPnP；同时确认：
+
+```text
+# CONFIG_DEVEL is not set
+# CONFIG_CCACHE is not set
+```
+
+失败的中间 TEST Runner 诊断显示当前被调度到的系统盘为：
+
+```text
+/dev/root  145G  37G  109G  26%  /
+```
+
+该容量与第一次正式构建时的 Runner 镜像/规格可能不同；现有证据只能确认第一次任务死于磁盘耗尽，不能把两次运行的底层 VM 规格视为完全一致。TEST 不执行完整编译，因此磁盘补丁是否足以支撑完整固件仍以新的正式 Run 为准。
+
+## 7. 修复后的正式构建
+
+- Run：`50342190076`
+- 提交：`00406ef07e5509d5210d64a34e1bfce9f6a091b1`
+- 参数：`TEST=false`
+- 触发时间：2026-12-19 00:48 左右（北京时间）
+- 早期步骤：磁盘清理、环境初始化、feeds、Custom Settings 已通过；最终结论待回收。
 
 正式构建成功后应下载：
 
