@@ -184,13 +184,15 @@ fatal: destination path './wrt' already exists and is not an empty directory.
 
 该容量与第一次正式构建时的 Runner 镜像/规格可能不同；现有证据只能确认第一次任务死于磁盘耗尽，不能把两次运行的底层 VM 规格视为完全一致。TEST 不执行完整编译，因此磁盘补丁是否足以支撑完整固件仍以新的正式 Run 为准。
 
-## 7. 修复后的正式构建
+## 7. 修复后的正式构建与记录丢失
 
 - Run：`50342190076`
 - 提交：`00406ef07e5509d5210d64a34e1bfce9f6a091b1`
 - 参数：`TEST=false`
 - 触发时间：2026-12-19 00:48 左右（北京时间）
-- 早期步骤：磁盘清理、环境初始化、feeds、Custom Settings 已通过；最终结论待回收。
+- 01:47 左右检查时：磁盘清理、环境初始化、feeds、插件下载、编译前磁盘检查已通过，`Compile Firmware` 仍在运行。
+
+后续记录被上游遗留的 `Auto-Clean` 工作流删除：该 Run 在 Actions 页面变为 404，旧 Release 和 Tag 也被清空。因此本次无法从 GitHub 回收 `50342190076` 的最终结论、日志、manifest 和固件；不能据此判定磁盘补丁已通过完整冷编译验证。
 
 正式构建成功后应下载：
 
@@ -200,3 +202,32 @@ fatal: destination path './wrt' already exists and is not an empty directory.
 ```
 
 刷机前仍需核对 Release 中的 manifest，确认 OpenClash、mihomo 内核打包结果、BBR、PPE/NSS、FullCone 和 UPnP 均在产物内。
+
+## 8. Auto-Clean 遗留工作流事故
+
+2026-12-19 02:05（北京时间），上游遗留的 `Auto-Clean.yml` 被定时触发并成功运行，Run：`50356617436`。该工作流使用：
+
+```yaml
+delete_releases: true
+releases_keep_latest: 0
+delete_tags: true
+delete_workflows: true
+workflows_keep_day: 0
+```
+
+后果：
+
+1. 旧 Release、Tag 和历史 workflow 运行记录被删除。
+2. `Auto-Clean` 完成后又触发了上游遗留的多机型工作流：`AIROHA-ALL`、`MTK-ALL`、`OWRT-ALL`、`QCA-ALL`、`QCB-ALL`；这些矩阵构建的目标不是 AX6 stock，不应继续占用 Runner 分钟数。
+3. 被取消的无关 Run：
+   - `50356679882`：QCA-ALL
+   - `50356679811`：AIROHA-ALL
+   - `50356679733`：QCB-ALL
+   - `50356679686`：MTK-ALL
+   - `50356679675`：OWRT-ALL
+
+清理范围：
+
+- 保留：`AX6-STOCK.yml`、`WRT-CORE.yml`、`Config/IPQ807X-AX6-STOCK.txt`、`Config/GENERAL.txt`。
+- 删除：上游多机型触发工作流、`Auto-Clean`、`Cache-Clean`、通用 `WRT-TEST`，以及对应非 AX6 设备配置文件。
+- 本仓库不再保留定时清理 Release/Tag/工作流记录的逻辑，避免下一次成功固件被自动删除。

@@ -101,10 +101,10 @@ iperf3 -s
 
 ## 6. 当前验证状态与未验证项
 
-- 私有仓库 `blacklight047/ax6-vikingyfy` 已创建并推送。
+- 仓库 `blacklight047/ax6-vikingyfy` 已转为公开并推送。
 - `TEST=true` Run `50302355771` 已成功；最终 `.config` 中目标设备、BBR、OpenClash、PPE/NSS、FullCone、UPnP 和中文翻译符号均已核对，详见 `docs/BUILD-VERIFICATION.md`。
 - 第一次正式 Run `50303183671` 在编译约 2 小时 47 分后因 GitHub Runner 磁盘耗尽失败，未生成固件。
-- 磁盘清理、`TMPDIR`、磁盘监控和关闭冷构建 ccache 的补丁已通过 TEST Run `50341413789`；修复后正式 Run 为 `50342190076`，完整编译结果待回收。详见 `docs/BUILD-VERIFICATION.md`。
+- 磁盘清理、`TMPDIR`、磁盘监控和关闭冷构建 ccache 的补丁已通过 TEST Run `50341413789`；后续正式 Run `50342190076` 的记录被上游遗留 Auto-Clean 工作流删除，完整编译结果未能回收。详见 `docs/BUILD-VERIFICATION.md`。
 - OpenClash 的 `INCLUDE_CORE=y` 会在 CI 编译期下载 mihomo arm64 内核；若该下载步骤失败，需要改为 `n` 后重新构建，或刷入后在 OpenClash 界面更新内核。
 - 未移植 DaeWRT 的自定义 `board-2.bin`、旧 `kmod-qca-nss-drv/ecm` 脚本或 sysctl；这些改动没有足够实机收益证据，且可能与当前 6.18 PPE/NSS 架构冲突。
 - 手机经 UNR030Z AP/Mesh 测速偏低的问题仍需刷后按有线直连、PPPoE、PPE 计数、代理开关和 Mesh 回传/协商速率逐项对照，不能仅凭固件编译成功判定无线瓶颈已解决。
