@@ -262,3 +262,12 @@ CONFIG_PACKAGE_luci-app-upnp=y
 ```
 
 `# CONFIG_DEVEL is not set` 已确认；CCACHE 随 DEVEL 关闭而不再出现独立符号。TEST 不执行完整编译，正式固件仍需以下一次 `TEST=false` Run 的产物和 manifest 为准。
+
+## 10. 清理后正式构建
+
+- 正式 Run：`50369500719`
+- 提交：`fbb8a2264f358122dc511aa0bb9615d582fa2bd4`
+- 参数：`TEST=false`
+- 触发时间：2026-12-19 03:17 左右（北京时间）
+- 早期状态：磁盘清理、环境初始化、源码克隆、feeds、Custom Packages、Custom Settings、Rust 工具链已通过；检查时处于 `Download Packages`，`Compile Firmware` 尚未开始。
+- 本次仓库已移除 `Auto-Clean`、`Cache-Clean` 和多机型上游工作流；成功后的 Release/Tag 不应再被定时任务删除。
