@@ -36,7 +36,15 @@ UPDATE_PACKAGE() {
 	fi
 }
 
-# VIKINGYFY 当前 CI 默认主题；Settings.sh 会安装对应主题包。
+# 上游主题源完整保留；默认安装主题仍由 workflow 的 WRT_THEME 决定（当前为 vantage）。
+UPDATE_PACKAGE "argon" "sbwml/luci-theme-argon" "openwrt-25.12"
+UPDATE_PACKAGE "aurora" "eamonxg/luci-theme-aurora" "master"
+UPDATE_PACKAGE "aurora-config" "eamonxg/luci-app-aurora-config" "master"
+UPDATE_PACKAGE "fluent" "LazuliKao/luci-theme-fluent" "main"
+UPDATE_PACKAGE "footstrap" "VizzleTF/luci-theme-footstrap" "main"
+UPDATE_PACKAGE "kucat" "sirpdboy/luci-theme-kucat" "master"
+UPDATE_PACKAGE "kucat-config" "sirpdboy/luci-app-kucat-config" "master"
+UPDATE_PACKAGE "shadcn" "eamonxg/luci-theme-shadcn" "main"
 UPDATE_PACKAGE "vantage" "anothaDev/luci-theme-vantage" "main"
 
 # 可选代理插件：确认需要后再取消注释，并在 Config/GENERAL.txt 中打开对应 CONFIG。

@@ -18,13 +18,15 @@
 | `.github/workflows/AX6-STOCK.yml` | 新增 AX6 stock 手动构建入口，只调用本仓库的 `WRT-CORE.yml`。 |
 | `Config/IPQ807X-AX6-STOCK.txt` | 从当前 `ipq807x.mk` 生成，关闭其他 ipq807x 设备，仅启用 `redmi_ax6-stock`。 |
 | `Config/GENERAL.txt` | 替换上游全插件配置为 AX6 有线主路由精简配置。 |
-| `Scripts/Packages.sh` | 最小化第三方源：保留 vantage 主题和 OpenClash；其他插件以注释形式保留。 |
+| `Scripts/Packages.sh` | 完整保留上游主题源（argon/aurora/fluent/footstrap/kucat/shadcn/vantage）和 OpenClash；其他无关插件以注释形式保留。 |
 | `docs/AX6-PACKAGE-AUDIT.md` | 上游包盘点、保留/裁剪原因、NSS/PPE 注意事项。 |
 | `docs/AX6-PACKAGE-CHECKLIST.md` | 可追加插件勾选清单，按编号或名称确认。 |
 | `docs/AX6-STOCK-PARTITION.md` | AX6 MIBIB/stock 分区、U-Boot、备份、刷机和救机边界。 |
 | `docs/BUILD-VERIFICATION.md` | GitHub Actions TEST 构建、defconfig 符号核对和正式构建记录。 |
 
 `Scripts/Settings.sh`、`Scripts/Handles.sh` 和 `WRT-CORE.yml` 暂未改动，继续沿用上游经过其 CI 使用的配置注入逻辑。
+
+apk 软件源默认沿用上游 `VIKINGYFY/immortalwrt` 设置（当前上游指向 `mirrors.vsean.net`，会跳转到南大镜像），本仓库不追加或替换软件源。
 
 当前显式加入的附加能力：BBR、UPnP、FullCone、PPE/NSS、iperf3、NAND 维护工具、OpenClash（含编译期 mihomo 内核选项）。其他可追加插件见 [`docs/AX6-PACKAGE-CHECKLIST.md`](docs/AX6-PACKAGE-CHECKLIST.md)。
 

@@ -105,7 +105,7 @@ AX6 有 USB3，但当前定位是主路由，默认不启用 NAS/下载服务。
 
 ## G. 主题
 
-当前使用 `vantage`。上游 `Packages.sh` 还提供：
+上游主题源全部保留，不再从 `Scripts/Packages.sh` 删除。默认安装主题由上游 CI 机制的 `WRT_THEME=vantage` 决定：
 
 | 勾选 | 主题 |
 |---|---|

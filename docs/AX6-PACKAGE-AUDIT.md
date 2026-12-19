@@ -64,7 +64,7 @@ VIKINGYFY `target/linux/qualcommax/Makefile` 与 `target/linux/qualcommax/ipq807
 | NAND 维护 | `kmod-mtd-rw`、`nand-utils`、`mtd` | 后续 U-Boot/分区维护 |
 | 构建 | `CCACHE`、`DEVEL`、关闭 initramfs | 缩短重复构建，减少产物数量 |
 
-主题仍使用上游 CI 机制中的 `vantage`，由 `Scripts/Settings.sh` 自动写入。
+上游主题源完整保留（argon、aurora、fluent、footstrap、kucat、shadcn、vantage），默认安装主题仍由上游 CI 机制的 `WRT_THEME=vantage` 决定，由 `Scripts/Settings.sh` 自动写入。默认 apk 软件源同样沿用上游设置，本仓库不修改。
 
 ## 3. 本配置不主动加入什么
 
